@@ -50,17 +50,17 @@ function flowTags(doc, entries, { x, width, y, fs, lineH, entryGap, dry }) {
   return cy;
 }
 
-function neededHeight(doc, sets, { width, fs, lineH, entryGap, nameLine, noteLine, setGap }) {
+function neededHeight(doc, sets, { width, tagFont, tagLine, entryGap, nameLine, noteLine, setGap }) {
   let total = 0;
   for (const cs of sets) {
     total += nameLine + (cs.notes ? noteLine : 0);
     const entries = entriesOf(cs);
     if (entries.length === 0) {
-      total += lineH + setGap;
+      total += tagLine + setGap;
       continue;
     }
-    const lastY = flowTags(doc, entries, { x: 0, width, y: 0, fs, lineH, entryGap, dry: true });
-    total += lastY + lineH + setGap;
+    const lastY = flowTags(doc, entries, { x: 0, width, y: 0, fs: tagFont, lineH: tagLine, entryGap, dry: true });
+    total += lastY + tagLine + setGap;
   }
   return total;
 }
@@ -86,11 +86,13 @@ function drawManufacturer(doc, { sets, mfr, pageWidth, margin, startY }) {
   doc.line(colX, startY + 2.5, pageWidth - margin, startY + 2.5);
 
   const contentTop = startY + 9;
-  const available = 282 - contentTop;
+  const available = 278 - contentTop;
 
   // Shrink spacing/type just enough so every set of this manufacturer stays on this page
   const needed = neededHeight(doc, sets, { width, ...BASE });
-  const scale = Math.min(1, Math.max(0.66, available / Math.max(needed, 1)));
+  const scale = Number.isFinite(needed) && needed > 0
+    ? Math.min(1, Math.max(0.66, available / needed))
+    : 1;
 
   const m = {
     nameFont: BASE.nameFont * scale,
